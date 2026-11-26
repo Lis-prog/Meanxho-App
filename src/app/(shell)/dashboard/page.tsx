@@ -120,24 +120,31 @@ export default async function DashboardPage({
   const todayLeft = Math.max(0, summary.safeDailyMinor - (current ? summary.todaySpentMinor : 0));
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between gap-3">
-        <MonthLink
-          href={`/dashboard?month=${monthKey(previous.year, previous.month)}`}
-          label={t(locale, "prevMonth")}
-          disabled={!canGoPrev}
-        >
-          ←
-        </MonthLink>
-        <h1 className="text-center font-serif text-2xl capitalize">{formatMonthLabel(selected.year, selected.month, locale)}</h1>
-        <MonthLink
-          href={`/dashboard?month=${monthKey(next.year, next.month)}`}
-          label={t(locale, "nextMonth")}
-          disabled={!canGoNext}
-        >
-          →
-        </MonthLink>
-      </div>
+    <div className="space-y-7">
+      <header className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold tracking-[0.12em] text-pine uppercase">{t(locale, "dashboardOverview")}</p>
+          <h1 className="mt-1 font-sans text-2xl font-semibold capitalize tracking-tight">
+            {formatMonthLabel(selected.year, selected.month, locale)}
+          </h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <MonthLink
+            href={`/dashboard?month=${monthKey(previous.year, previous.month)}`}
+            label={t(locale, "prevMonth")}
+            disabled={!canGoPrev}
+          >
+            ←
+          </MonthLink>
+          <MonthLink
+            href={`/dashboard?month=${monthKey(next.year, next.month)}`}
+            label={t(locale, "nextMonth")}
+            disabled={!canGoNext}
+          >
+            →
+          </MonthLink>
+        </div>
+      </header>
 
       {saved ? (
         <p role="status" className="rounded-2xl bg-pine-soft px-4 py-3 text-sm text-pine-deep">
@@ -166,7 +173,7 @@ export default async function DashboardPage({
       ))}
 
       {summary.incomeMinor === 0 ? (
-        <section className="rounded-[28px] border border-line bg-surface p-6 sm:p-8">
+        <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
           <h2 className="font-serif text-4xl tracking-tight">{t(locale, "noIncomeTitle")}</h2>
           <p className="mt-3 max-w-lg text-muted">{t(locale, "noIncomeBody")}</p>
           <div className="mt-6 max-w-xl">
@@ -175,48 +182,56 @@ export default async function DashboardPage({
         </section>
       ) : (
         <>
-          <section>
-            <p className="text-sm text-muted">{t(locale, "remaining")}</p>
-            <p className="mt-2 font-serif text-5xl tracking-tight sm:text-7xl">
-              <Money amountMinor={summary.remainingMinor} currency={user.currency} locale={locale} />
-            </p>
-            <p className="mt-3 text-muted">
-              {t(locale, "ofIncome", { amount: formatMinor(summary.incomeMinor, user.currency, locale) })}
-            </p>
-            {summary.remainingMinor < 0 ? (
-              <p className="mt-3 text-sm text-danger">
-                {t(locale, "overBudget", { amount: formatMinor(Math.abs(summary.remainingMinor), user.currency, locale) })}
+          <section
+            className={`grid gap-5 rounded-3xl border border-line bg-surface p-5 sm:p-7 ${
+              current ? "lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)]" : ""
+            }`}
+          >
+            <div className="flex min-w-0 flex-col items-start">
+              <p className="text-sm font-semibold text-pine">{t(locale, "flexible")}</p>
+              <p className="mt-2 font-sans text-5xl font-semibold tracking-tight sm:text-6xl">
+                <Money amountMinor={summary.flexibleMinor} currency={user.currency} locale={locale} />
               </p>
-            ) : summary.spentMinor === 0 ? (
-              <p className="mt-3 text-sm text-muted">{t(locale, "stillFree")}</p>
+              <p className="mt-3 max-w-lg text-sm leading-6 text-muted">{t(locale, "flexibleBody")}</p>
+              {summary.remainingMinor < 0 ? (
+                <p className="mt-3 text-sm text-danger">
+                  {t(locale, "overBudget", { amount: formatMinor(Math.abs(summary.remainingMinor), user.currency, locale) })}
+                </p>
+              ) : summary.flexibleMinor < 0 ? (
+                <p className="mt-3 text-sm text-danger">{t(locale, "planExceedsRemaining")}</p>
+              ) : null}
+              <Link href="/add" className={`${primaryButtonClass} mt-5`}>
+                {t(locale, "addExpense")}
+              </Link>
+            </div>
+
+            {current ? (
+              <div className="flex flex-col justify-between rounded-2xl bg-pine-soft p-5 sm:p-6">
+                <div>
+                  <p className="text-sm font-semibold text-pine-deep">{t(locale, "safeToSpend")}</p>
+                  <p className="mt-2 font-sans text-3xl font-semibold tracking-tight text-pine-deep">
+                    <Money amountMinor={summary.safeDailyMinor} currency={user.currency} locale={locale} />
+                  </p>
+                  <p className="mt-3 text-sm leading-6 text-pine-deep/80">
+                    {summary.safeDailyMinor > 0
+                      ? t(locale, "safeToSpendBody", {
+                          amount: formatMinor(summary.safeDailyMinor, user.currency, locale),
+                        })
+                      : t(locale, "safeToSpendZero")}
+                  </p>
+                </div>
+                <div className="mt-5 border-t border-pine/15 pt-3">
+                  <p className="text-sm font-medium text-pine-deep">
+                    {t(locale, "daysLeft", { count: summary.daysRemaining })} · {t(locale, "remainingToday")}:{" "}
+                    {formatMinor(todayLeft, user.currency, locale)}
+                  </p>
+                  <p className="mt-2 text-xs leading-5 text-pine-deep/70">{t(locale, "estimateNote")}</p>
+                </div>
+              </div>
             ) : null}
-            <Link href="/add" className={`${primaryButtonClass} mt-6`}>
-              {t(locale, "addExpense")}
-            </Link>
           </section>
 
-          {current ? (
-            <section className="rounded-[28px] border border-line bg-surface p-5 sm:p-6">
-              <p className="text-sm text-muted">{t(locale, "safeToSpend")}</p>
-              <p className="mt-2 font-serif text-4xl">
-                <Money amountMinor={summary.safeDailyMinor} currency={user.currency} locale={locale} />
-              </p>
-              <p className="mt-3 text-sm text-muted">
-                {summary.safeDailyMinor > 0
-                  ? t(locale, "safeToSpendBody", {
-                      amount: formatMinor(summary.safeDailyMinor, user.currency, locale),
-                    })
-                  : t(locale, "safeToSpendZero")}
-              </p>
-              <p className="mt-2 text-sm text-muted">
-                {t(locale, "daysLeft", { count: summary.daysRemaining })} · {t(locale, "remainingToday")}:{" "}
-                {formatMinor(todayLeft, user.currency, locale)}
-              </p>
-              <p className="mt-3 text-xs text-muted">{t(locale, "estimateNote")}</p>
-            </section>
-          ) : null}
-
-          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <section className="grid grid-cols-2 gap-y-4 border-y border-line py-2 sm:grid-cols-4 sm:divide-x sm:divide-line">
             <Stat label={t(locale, "income")} value={<Money amountMinor={summary.incomeMinor} currency={user.currency} locale={locale} />} href="/income" />
             <Stat label={t(locale, "spent")} value={<Money amountMinor={summary.spentMinor} currency={user.currency} locale={locale} />} />
             <Stat
@@ -236,8 +251,8 @@ export default async function DashboardPage({
             />
           </section>
 
-          <section className="rounded-[28px] border border-line bg-surface p-5 sm:p-6">
-            <h2 className="font-serif text-2xl">{t(locale, "categories")}</h2>
+          <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="font-sans text-xl font-semibold tracking-tight">{t(locale, "categories")}</h2>
             {summary.byCategory.length === 0 ? (
               <p className="mt-4 text-sm text-muted">{t(locale, "noSpending")}</p>
             ) : (
@@ -246,7 +261,7 @@ export default async function DashboardPage({
                   <li key={row.categoryId}>
                     <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
                       <span>{names.get(row.categoryId)}</span>
-                      <Money amountMinor={row.totalMinor} currency={user.currency} locale={locale} />
+                      <Money amountMinor={row.totalMinor} currency={user.currency} locale={locale} className="font-medium" />
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-paper">
                       <div className="h-full rounded-full bg-pine" style={{ width: `${Math.max(6, Math.round((row.totalMinor / max) * 100))}%` }} />
@@ -259,7 +274,7 @@ export default async function DashboardPage({
 
           <section>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-serif text-2xl">{t(locale, "recent")}</h2>
+              <h2 className="font-sans text-xl font-semibold tracking-tight">{t(locale, "recent")}</h2>
               <Link href="/transactions" className={quietButtonClass}>
                 {t(locale, "seeAll")}
               </Link>
@@ -283,7 +298,7 @@ function MonthLink({
   children: React.ReactNode;
   disabled?: boolean;
 }) {
-  const className = "grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-lg transition";
+  const className = "grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-lg transition";
   if (disabled) {
     return (
       <span aria-disabled="true" className={`${className} cursor-not-allowed opacity-35`}>
@@ -300,9 +315,9 @@ function MonthLink({
 
 function Stat({ label, value, href }: { label: string; value: React.ReactNode; href?: string }) {
   const body = (
-    <div className="rounded-3xl border border-line bg-surface px-4 py-4">
+    <div className="px-3 sm:px-4">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-2 font-serif text-2xl">{value}</p>
+      <p className="mt-1 font-sans text-lg font-semibold tracking-tight sm:text-xl">{value}</p>
     </div>
   );
   return href ? <Link href={href}>{body}</Link> : body;
@@ -329,7 +344,7 @@ function ExpenseList({
   if (expenses.length === 0) return <p className="text-sm text-muted">{t(locale, "noSpending")}</p>;
 
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-[28px] border border-line bg-surface">
+    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
       {expenses.map((expense) => (
         <li key={expense.id}>
           <Link href={`/transactions/${expense.id}`} className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-paper">
@@ -340,7 +355,7 @@ function ExpenseList({
                 {expense.spentOn} · {pay(expense.paymentMethod)}
               </span>
             </span>
-            <Money amountMinor={expense.amountMinor} currency={currency} locale={locale} className="font-serif text-xl" />
+            <Money amountMinor={expense.amountMinor} currency={currency} locale={locale} className="font-sans text-base font-semibold sm:text-lg" />
           </Link>
         </li>
       ))}

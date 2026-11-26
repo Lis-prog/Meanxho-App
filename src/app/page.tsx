@@ -24,14 +24,14 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <section className="grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
+      <section className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
         <div>
-          <p className="text-sm font-medium tracking-[0.16em] text-pine uppercase">{t(locale, "landingKicker")}</p>
-          <h1 className="mt-4 max-w-xl font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">
+          <p className="text-xs font-semibold tracking-[0.14em] text-pine uppercase">{t(locale, "landingKicker")}</p>
+          <h1 className="mt-4 max-w-xl font-serif text-5xl leading-[1.04] tracking-tight sm:text-6xl">
             {t(locale, "landingTitle")}
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-8 text-muted">{t(locale, "landingBody")}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <p className="mt-5 max-w-lg text-lg leading-8 text-muted">{t(locale, "landingBody")}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/register" className={primaryButtonClass}>
               {t(locale, "landingStart")}
             </Link>
@@ -39,10 +39,21 @@ export default async function HomePage() {
               {t(locale, "landingLogin")}
             </Link>
           </div>
-          <p className="mt-6 max-w-md text-sm text-muted">{t(locale, "localPrivacy")}</p>
+          <p className="mt-5 flex max-w-md items-start gap-2 text-sm leading-6 text-muted">
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0 text-pine" fill="none">
+              <path d="M6 8V6a4 4 0 0 1 8 0v2m-9 0h10v8H5V8Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+            </svg>
+            {t(locale, "localPrivacy")}
+          </p>
         </div>
         <ExampleCard locale={locale} />
       </section>
+
+      <div className="mb-10 grid gap-5 border-y border-line py-6 sm:grid-cols-3 sm:gap-6">
+        <p className="max-w-xs text-sm leading-6 text-ink">{t(locale, "landingFeatureBills")}</p>
+        <p className="max-w-xs text-sm leading-6 text-ink">{t(locale, "landingFeatureDaily")}</p>
+        <p className="max-w-xs text-sm leading-6 text-ink">{t(locale, "landingFeaturePrivacy")}</p>
+      </div>
 
       <footer className="mt-auto pb-6 text-sm text-muted">{t(locale, "landingFoot")}</footer>
     </main>
@@ -51,44 +62,37 @@ export default async function HomePage() {
 
 function ExampleCard({ locale }: { locale: Locale }) {
   return (
-    <aside className="rounded-[28px] border border-line bg-surface p-6 shadow-[var(--shadow)] sm:p-8" aria-label={t(locale, "landingExample")}>
-      <p className="text-xs font-medium tracking-[0.16em] text-muted uppercase">{t(locale, "landingExample")}</p>
-      <p className="mt-6 text-sm text-muted">{t(locale, "landingRemaining")}</p>
-      <p className="mt-2 font-serif text-6xl tracking-tight">
-        <Money amountMinor={74200} currency="EUR" locale={locale} />
-      </p>
-      <div className="mt-8 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-paper px-4 py-3">
-          <p className="text-xs text-muted">{t(locale, "landingSpent")}</p>
-          <p className="mt-1 font-serif text-2xl">
-            <Money amountMinor={45800} currency="EUR" locale={locale} />
-          </p>
+    <aside className="rounded-[24px] border border-line bg-surface p-5 shadow-[var(--shadow)] sm:p-7" aria-label={t(locale, "landingExample")}>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">{t(locale, "landingExample")}</p>
+          <p className="mt-1 text-sm text-muted">{t(locale, "landingExampleNote")}</p>
         </div>
-        <div className="rounded-2xl bg-paper px-4 py-3">
-          <p className="text-xs text-muted">{t(locale, "landingToday")}</p>
-          <p className="mt-1 font-serif text-2xl">
-            <Money amountMinor={650} currency="EUR" locale={locale} />
-          </p>
-        </div>
+        <span className="rounded-full border border-line px-3 py-1 text-xs font-medium text-muted">EUR</span>
       </div>
-      <div className="mt-6 space-y-3">
-        <Bar label={t(locale, "groupFood")} width="62%" />
-        <Bar label={t(locale, "groupTransport")} width="28%" />
-        <Bar label={t(locale, "catRent")} width="84%" />
+
+      <div className="mt-6 rounded-[20px] bg-pine-deep p-5 text-white sm:p-6">
+        <p className="text-sm text-white/75">{t(locale, "landingAvailableAfter")}</p>
+        <Money amountMinor={74200} currency="EUR" locale={locale} className="mt-2 block font-sans text-5xl font-semibold tracking-tight sm:text-6xl" />
       </div>
+
+      <dl className="mt-5 divide-y divide-line">
+        <ExampleRow label={t(locale, "landingMonthlyIncome")} amountMinor={180000} locale={locale} />
+        <ExampleRow label={t(locale, "landingPlanned")} amountMinor={62000} locale={locale} />
+        <ExampleRow label={t(locale, "landingSpent")} amountMinor={43800} locale={locale} />
+      </dl>
+      <p className="mt-4 text-xs leading-5 text-muted">{t(locale, "landingCalculation")}</p>
     </aside>
   );
 }
 
-function Bar({ label, width }: { label: string; width: string }) {
+function ExampleRow({ label, amountMinor, locale }: { label: string; amountMinor: number; locale: Locale }) {
   return (
-    <div>
-      <div className="mb-1 flex justify-between text-sm">
-        <span>{label}</span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-paper">
-        <div className="h-full rounded-full bg-pine" style={{ width }} />
-      </div>
+    <div className="flex items-center justify-between gap-4 py-3 text-sm">
+      <dt className="text-muted">{label}</dt>
+      <dd className="font-medium tabular-nums">
+        <Money amountMinor={amountMinor} currency="EUR" locale={locale} />
+      </dd>
     </div>
   );
 }
