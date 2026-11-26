@@ -14,7 +14,7 @@ export const en: Record<MessageKey, string> = {
   landingSpent: "Spent",
   landingToday: "Today",
   landingFoot: "The numbers come from what you enter. This is not financial advice.",
-  localPrivacy: "Local copy. Your data stays on this computer.",
+  localPrivacy: "No bank connection. You enter your own numbers.",
   loginTitle: "Log in",
   registerTitle: "Create your account",
   email: "Email",
@@ -27,10 +27,10 @@ export const en: Record<MessageKey, string> = {
   forgot: "Forgot your password?",
   forgotTitle: "Reset your password",
   forgotBody:
-    "Enter your email. If the account exists, the link is printed in the terminal where the app is running.",
+    "Enter your email. If the account exists, we’ll email a reset link. It expires in one hour.",
   sendLink: "Request the link",
   forgotSent:
-    "If the email exists, the link was written to the server terminal. It expires in one hour.",
+    "If an account exists for this email, a reset link will be sent. It expires in one hour.",
   resetTitle: "New password",
   newPassword: "New password",
   savePassword: "Save password",

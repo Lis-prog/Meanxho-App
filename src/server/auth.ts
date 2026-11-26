@@ -2,11 +2,12 @@
 
 import { createHash, randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { CATEGORY_CATALOG } from "@/lib/categories";
 import { prisma } from "@/lib/db";
+import { EmailDeliveryError, sendPasswordResetEmail } from "@/lib/email";
 import { redirectBack } from "@/lib/locale";
 import { rateLimit } from "@/lib/rate-limit";
 import {
@@ -52,7 +53,11 @@ export async function registerAction(_prev: ActionState, formData: FormData): Pr
     return { error: tooShort ? "errorPassword" : "errorInvalid" };
   }
 
-  if (!rateLimit(`register:${parsed.data.email}`, 5, 60 * 60 * 1000)) {
+  const source = await requestSource();
+  if (
+    (source && !(await rateLimit(`register:ip:${source}`, 30, 60 * 60 * 1000))) ||
+    !(await rateLimit(`register:email:${parsed.data.email}`, 5, 60 * 60 * 1000))
+  ) {
     return { error: "errorRate" };
   }
 
@@ -101,7 +106,11 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
   });
   if (!parsed.success) return { error: "errorCredentials" };
 
-  if (!rateLimit(`login:${parsed.data.email}`, 8, 15 * 60 * 1000)) {
+  const source = await requestSource();
+  if (
+    (source && !(await rateLimit(`login:ip:${source}`, 40, 15 * 60 * 1000))) ||
+    !(await rateLimit(`login:email:${parsed.data.email}`, 8, 15 * 60 * 1000))
+  ) {
     return { error: "errorRate" };
   }
 
@@ -116,6 +125,13 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
 }
 
 export async function logoutAction() {
+  const user = await getCurrentUser();
+  if (user) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { sessionVersion: { increment: 1 } },
+    });
+  }
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);
   redirect("/");
@@ -123,7 +139,13 @@ export async function logoutAction() {
 
 export async function requestResetAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!rateLimit(`reset:${email}`, 5, 60 * 60 * 1000)) return { error: "errorRate" };
+  const source = await requestSource();
+  if (
+    (source && !(await rateLimit(`reset:ip:${source}`, 20, 60 * 60 * 1000))) ||
+    !(await rateLimit(`reset:email:${email}`, 5, 60 * 60 * 1000))
+  ) {
+    return { error: "errorRate" };
+  }
 
   const user = await prisma.user.findUnique({ where: { email } });
   if (user) {
@@ -134,8 +156,14 @@ export async function requestResetAction(_prev: ActionState, formData: FormData)
     await prisma.passwordResetToken.create({
       data: { userId: user.id, tokenHash, expiresAt },
     });
-    const base = process.env.APP_ORIGIN ?? "http://localhost:3000";
-    console.info(`[menaxho] Password reset link: ${base}/reset-password?token=${token}`);
+    try {
+      await sendPasswordResetEmail(user.email, token);
+    } catch (error) {
+      if (!(error instanceof EmailDeliveryError)) throw error;
+      console.error("[menaxho] Password reset email delivery failed", {
+        status: error.status,
+      });
+    }
   }
 
   return { notice: "forgotSent" };
@@ -190,4 +218,9 @@ let dummyHash: Promise<string> | null = null;
 function dummyPasswordHash() {
   dummyHash ??= bcrypt.hash("not-a-user-password", 12);
   return dummyHash;
+}
+
+async function requestSource(): Promise<string | null> {
+  const value = (await headers()).get("x-real-ip")?.trim();
+  return value && value.length <= 128 ? value : null;
 }

@@ -62,4 +62,12 @@ Një monedhë për përdorues. Nuk ndryshon pasi ke futur shuma, që numrat e vj
 
 ## 10. Privatësia
 
-Të dhënat rrinë lokale. Reset i fjalëkalimit del në terminal. Nuk ka analytics me shuma. Fshirja e llogarisë fshin të dhënat e atij përdoruesi.
+Të dhënat personale ruhen në PostgreSQL dhe nuk dërgohen te shërbime analytics.
+Lidhja për reset të fjalëkalimit dërgohet me Resend; tokeni nuk shkruhet në log.
+Fshirja e llogarisë fshin të dhënat e atij përdoruesi.
+
+## 11. Sesionet dhe kufizimi i kërkesave
+
+Kufijtë e hyrjes, regjistrimit dhe resetimit ruhen në PostgreSQL që të funksionojnë
+në të gjitha instancat e aplikacionit. Dalja rrit versionin e sesionit dhe nxjerr nga
+llogaria të gjitha pajisjet aktive.

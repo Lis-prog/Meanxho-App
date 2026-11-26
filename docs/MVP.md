@@ -22,7 +22,7 @@ Gjuha e parë: shqip. E dyta: anglisht.
 
 ## Në këtë MVP
 
-- Llogari lokale (regjistrim, hyrje, dalje, reset në terminal, fshirje)
+- Llogari përdoruesish (regjistrim, hyrje, dalje, reset me email, fshirje)
 - Onboarding 1–2 minuta, me anashkalim
 - Të ardhura mujore / njëherëshe
 - Shpenzime + kategori default + kategori të personalizuara
@@ -44,7 +44,7 @@ Gjuha e parë: shqip. E dyta: anglisht.
 - Llogari të përbashkëta / familje
 - Transferta mes llogarive (nuk ka llogari bankare në sistem)
 - OCR, aplikacione native
-- Email i vërtetë, hostim publik, Kubernetes
+- Hostim publik, Kubernetes
 - Amortizim i plotë i kredisë
 - Shumë monedha njëherësh
 
@@ -69,4 +69,4 @@ Një veçori është gati kur:
 - Fond emergjence si shabllon
 - Eksport CSV
 - Më shumë insight-e
-- Email dhe hostim, nëse produkti del nga ky PC
+- Përmirësime të hostimit publik, nëse produkti del nga ky PC

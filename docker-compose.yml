@@ -23,6 +23,7 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql://menaxho:menaxho@db:5432/menaxho?schema=public
+      DIRECT_URL: postgresql://menaxho:menaxho@db:5432/menaxho?schema=public
       APP_ORIGIN: http://localhost:3000
       NODE_ENV: production
     depends_on:
